@@ -1,0 +1,117 @@
+<!--
+  Template do componente de chat.
+  Estrutura condicional: tela de login -> tela de chat.
+
+  Chat component template.
+  Conditional structure: login screen -> chat screen.
+-->
+<div class="chat-card">
+
+  <!-- Cabeçalho / Header -->
+  <header class="chat-header">
+    <h1>
+      💬 WebSocket Chat
+      <!-- Mostra a sala atual quando o usuário entrou em uma. -->
+      <!-- Shows the current room when the user joined one. -->
+      <small *ngIf="hasJoined && room.trim()"># {{ room.trim() }}</small>
+    </h1>
+    <span class="status" [class.online]="isConnected">
+      {{ isConnected ? 'Online' : 'Offline' }}
+    </span>
+  </header>
+
+  <!-- Tela de login: pede o nome do usuário antes de conectar. -->
+  <!-- Login screen: asks for the username before connecting. -->
+  <section *ngIf="!hasJoined" class="join-form">
+    <label for="username">Seu nome / Your name</label>
+    <input
+      id="username"
+      type="text"
+      [(ngModel)]="username"
+      placeholder="Ex: Ana"
+      (keyup.enter)="joinChat()"
+      maxlength="20"
+    />
+
+    <!-- Sala opcional: se vazio, entra no chat público global. -->
+    <!-- Optional room: if empty, joins the global public chat. -->
+    <label for="room">Sala (opcional) / Room (optional)</label>
+    <input
+      id="room"
+      type="text"
+      [(ngModel)]="room"
+      placeholder="Ex: sala1 (vazio = público)"
+      (keyup.enter)="joinChat()"
+      maxlength="20"
+    />
+
+    <button (click)="joinChat()" [disabled]="!username.trim()">
+      Entrar no chat / Join chat
+    </button>
+  </section>
+
+  <!-- Tela do chat — só aparece após entrar. -->
+  <!-- Chat screen — only shows after joining. -->
+  <section *ngIf="hasJoined" class="chat-area">
+
+    <!-- Barra de presença: contador + lista de usuários online. -->
+    <!-- Presence bar: counter + list of online users. -->
+    <div class="users-bar">
+      <span class="users-count">👥 {{ onlineUsers.length }} online</span>
+      <span class="users-names" *ngIf="onlineUsers.length">
+        {{ onlineUsers.join(', ') }}
+      </span>
+    </div>
+
+    <!-- Lista de mensagens / Messages list -->
+    <div class="messages" #messagesContainer>
+      <ng-container *ngFor="let msg of messages; trackBy: trackByIndex">
+
+        <!-- Mensagem de sistema (JOIN / LEAVE) -->
+        <!-- System message (JOIN / LEAVE) -->
+        <div *ngIf="msg.type !== MessageType.CHAT" class="system-msg">
+          <em>
+            {{ msg.sender }}
+            {{ msg.type === MessageType.JOIN ? 'entrou no chat' : 'saiu do chat' }}
+          </em>
+        </div>
+
+        <!-- Mensagem normal / Regular message -->
+        <div
+          *ngIf="msg.type === MessageType.CHAT"
+          class="chat-msg"
+          [class.own]="msg.sender === username"
+        >
+          <div class="msg-meta">
+            <strong>{{ msg.sender }}</strong>
+            <span *ngIf="msg.timestamp" class="time">
+              {{ msg.timestamp | date:'HH:mm' }}
+            </span>
+          </div>
+          <div class="msg-content">{{ msg.content }}</div>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- Indicador de "está digitando" / "Is typing" indicator -->
+    <div class="typing-indicator" *ngIf="typingUser">
+      <em>{{ typingUser }} está digitando…</em>
+    </div>
+
+    <!-- Barra de envio / Send bar -->
+    <div class="send-bar">
+      <input
+        type="text"
+        [(ngModel)]="newMessage"
+        placeholder="Digite uma mensagem... / Type a message..."
+        (keyup.enter)="sendMessage()"
+        (input)="onTyping()"
+        [disabled]="!isConnected"
+      />
+      <button (click)="sendMessage()" [disabled]="!isConnected || !newMessage.trim()">
+        Enviar
+      </button>
+      <button class="leave" (click)="leaveChat()">Sair</button>
+    </div>
+  </section>
+</div>

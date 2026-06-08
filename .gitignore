@@ -1,0 +1,25 @@
+# ===== Backend (Java / Maven) =====
+backend/target/
+*.class
+*.jar
+*.war
+*.log
+
+# ===== Frontend (Angular / Node) =====
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/npm-debug.log*
+frontend/yarn-error.log*
+
+# ===== IDE / Editor =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
